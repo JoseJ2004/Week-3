@@ -78,10 +78,10 @@ JOIN equipment e ON e.equipment_id = ch.equipment_id
 WHERE ch.return_date IS NULL AND ch.due_date < CURDATE()
 ORDER BY days_overdue DESC, ch.checkout_id;
 
--- Q12 | Business question with four-table JOIN: Which equipment categories are most frequently borrowed?
+-- Q12 | Business question with three-table JOIN: Which equipment categories are most frequently borrowed?
 SELECT c.category_name, COUNT(ch.checkout_id) AS checkout_count
 FROM category c
-JOIN equipment e ON e.category_id = c.category_id
+LEFT JOIN equipment e ON e.category_id = c.category_id
 LEFT JOIN checkout ch ON ch.equipment_id = e.equipment_id
 GROUP BY c.category_id, c.category_name
 ORDER BY checkout_count DESC, c.category_name;
