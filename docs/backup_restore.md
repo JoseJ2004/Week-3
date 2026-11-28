@@ -3,11 +3,11 @@
 **Project:** Campus Equipment Checkout Database
 
 ## Goal
-Back up `equipment_checkout` using MySQL's `mysqldump`, then restore it into a clean database. The following commands run in **macOS Terminal**, not the MySQL Workbench query editor. Use the local MySQL username with appropriate permissions. `-p` prompts for a password interactively; do not include a password on the command line or store it in GitHub.
+Back up `equipment_checkout` using MySQL's `mysqldump`, then restore it into a clean database. The following commands run in **Ubuntu or macOS Terminal**, not the MySQL Workbench query editor. Use the local MySQL username with appropriate permissions. `-p` prompts for a password interactively; do not include a password on the command line or store it in GitHub.
 
 ## 1. Make a consistent backup
 ```bash
-mysqldump -u root -p --single-transaction --routines --triggers --events --default-character-set=utf8mb4 equipment_checkout > equipment_checkout_backup.sql
+mysqldump -u root -p --no-tablespaces --set-gtid-purged=OFF --single-transaction --routines --triggers --events --default-character-set=utf8mb4 equipment_checkout > equipment_checkout_backup.sql
 ```
 Use `--single-transaction` for consistent InnoDB snapshots without long table locks. The dump includes table definitions, data, views, and triggers. `--routines` and `--events` include routines/events if any exist. **MySQL roles, users, grants, and passwords are not backed up by this per-database dump.** Reapply `08_security.sql` and securely provision logins after restoring.
 
@@ -37,3 +37,6 @@ Compare counts and spot-check view output against the original database. After a
 Record the terminal output for a successful dump (exit status), backup file size, successful restore, table counts, view checks, and role reconfiguration. Redact local system details or secrets before any public sharing.
 
 **Status:** This document provides a reproducible backup-and-restore procedure; actual `mysqldump` and restore commands must be run on a live MySQL Server and are not claimed to have been executed here.
+
+## Ubuntu socket authentication
+On a standard Ubuntu installation with socket-authenticated root, use `sudo mysqldump` and `sudo mysql` instead of `mysqldump -u root -p` and `mysql -u root -p`. A restore into a different schema may retain explicitly qualified references or definers from the original dump; inspect the recovered views and their definitions before considering recovery verified. A same-name restore on a separate disposable MySQL instance is the safest full recovery test. Never drop the original database to test a backup.
